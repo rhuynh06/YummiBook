@@ -47,7 +47,7 @@ export function RecipeCard({
     }
   };
 
-  const handleChange = (field: keyof Recipe, value: any) => {
+  const handleChange = <K extends keyof Recipe,>(field: K, value: Recipe[K]) => {
     setForm((f) => ({ ...f, [field]: value }));
   };
 
@@ -181,7 +181,7 @@ export function RecipeCard({
             label="Cuisine"
             placeholder="Select cuisine"
             value={form.cuisine}
-            onChange={(val) => handleChange('cuisine', val)}
+            onChange={(val) => handleChange('cuisine', val ?? '')}
             data={cuisineOptions}
             searchable
             clearable
@@ -190,7 +190,7 @@ export function RecipeCard({
           <Select
             label="Meal Time"
             value={form.mealTime}
-            onChange={(val) => handleChange('mealTime', val)}
+            onChange={(val) => handleChange('mealTime', val ?? '')}
             data={[
               { value: 'BREAKFAST', label: 'Breakfast' },
               { value: 'LUNCH', label: 'Lunch' },

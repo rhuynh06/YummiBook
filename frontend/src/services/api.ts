@@ -81,23 +81,6 @@ class ApiService {
     return params;
   }
 
-  async getAllRecipes(
-    cursor?: number | null,
-    limit: number = 20
-  ): Promise<PaginatedResponse> {
-    const params = this.buildQueryParams({}, { cursor, limit });
-    return this.fetchJson<PaginatedResponse>(`/api/recipes?${params}`);
-  }
-
-  async filterRecipes(
-    filters: FilterOptions,
-    cursor?: number | null,
-    limit: number = 20
-  ): Promise<PaginatedResponse> {
-    const params = this.buildQueryParams(filters, { cursor, limit });
-    return this.fetchJson<PaginatedResponse>(`/api/recipes?${params}`);
-  }
-
   async getRecipes(
     filters: FilterOptions = {},
     cursor?: number | null,

@@ -1,50 +1,52 @@
 # YummiBook
 
-YummiBook is a full-stack web app that lets you browse, filter, add, edit, and view detailed recipes in a sleek and responsive UI.
+YummiBook is a recipe app for browsing, searching, filtering, adding, editing, and viewing recipes.
 
 ## Features
 
-- **Advanced Filtering** – Filter recipes by cuisine, meal time, ingredients, dietary preferences, price, and prep time  
-- **Recipe Browsing** – View a grid of recipes with clear prep time, price, cuisine, and diet badges  
-- **Add New Recipes** – Submit recipes with dropdowns, ingredients, and instructions  
-- **Edit Recipes** – Update existing recipes with validation and live UI updates  
-- **View Full Instructions** – Expand any recipe to see full details and steps  
-- **Multi-Select Delete (Local Only)** – Select multiple recipes and bulk delete (only available in dev)  
-- **Beautiful UI** – Built with Mantine + Tailwind CSS  
-- **Fast Dev Environment** – Uses Vite for instant feedback  
-- **Database Integration** – Prisma + SQLite for persistence  
+- Browse recipes with cuisine, meal-time, dietary, price, and prep-time filters
+- Search recipes by name, ingredients, or cuisine
+- Add recipes and edit or view their details
+- Select and delete multiple recipes from the localhost UI
 
----
+## Tech stack
 
-## Tech Stack
+- **Frontend:** React 19, TypeScript, Vite, Mantine
+- **Backend:** Node.js, Express 5, TypeScript
+- **Database:** PostgreSQL through Prisma
 
-### Frontend
-- **React 19 + TypeScript**
-- **Mantine UI v7**
-- **Tailwind CSS**
-- **Vite**
+## Local development
 
-### Backend
-- **Node.js + Express**
-- **Prisma ORM**
-- **PostgresSQL**
+Prerequisites: Node.js/npm and a PostgreSQL database.
 
----
+1. Clone the repository and enter it:
 
-## Run Locally (Recommended for Best Performance & Delete Function)
+   ```bash
+   git clone https://github.com/rhuynh06/cook-book.git
+   cd cook-book
+   ```
 
-```bash
-# Clone the repository
-git clone https://github.com/rhuynh06/YummiBook.git
-cd cookbook
+2. Create `backend/.env` with a `DATABASE_URL` pointing to your database. Do not commit this file.
+3. In `backend/`, install dependencies and prepare the database:
 
-# --- Backend Setup ---
-cd backend
-npm install
-npx prisma migrate dev --name init
-npm run dev  # Runs at http://localhost:5050
+   ```bash
+   cd backend
+   npm install
+   npm run prisma:generate
+   npm run prisma:migrate
+   npm run dev
+   ```
 
-# --- Frontend Setup (in a new terminal) ---
-cd ../frontend
-npm install
-npm run dev  # Runs at http://localhost:5173
+   The API runs at `http://localhost:5050`.
+
+4. In a separate terminal, from the repository root, start the frontend:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+   Vite runs at `http://localhost:5173` and proxies API requests to the local backend.
+
+For a compiled backend, run `npm run build` and then `npm start` from `backend/`. The frontend build writes the static site to `docs/`; the GitHub Pages workflow deploys that directory. Set `VITE_API_BASE_URL` to override the frontend's configured API URL.

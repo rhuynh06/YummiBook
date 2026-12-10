@@ -14,12 +14,24 @@ import { cuisineOptions } from '../types/recipe';
 
 type MealTime = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK';
 
+interface FormValues {
+  name: string;
+  price: number;
+  cuisine: string;
+  prepTime: number;
+  mealTime: MealTime;
+  isVegan: boolean;
+  isVegetarian: boolean;
+  ingredients: string;
+  instructions: string;
+}
+
 interface AddRecipeFormProps {
   onAdded?: () => void;
 }
 
 export function AddRecipeForm({ onAdded }: AddRecipeFormProps) {
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<FormValues>({
     name: '',
     price: 0,
     cuisine: '',
@@ -31,7 +43,7 @@ export function AddRecipeForm({ onAdded }: AddRecipeFormProps) {
     instructions: '',
   });
 
-  const handleChange = (field: string, value: any) => {
+  const handleChange = <K extends keyof FormValues,>(field: K, value: FormValues[K]) => {
     setForm(prev => ({ ...prev, [field]: value }));
   };
   
@@ -76,7 +88,7 @@ export function AddRecipeForm({ onAdded }: AddRecipeFormProps) {
           label="Cuisine"
           placeholder="Select a cuisine"
           value={form.cuisine}
-          onChange={val => handleChange('cuisine', val)}
+          onChange={val => handleChange('cuisine', val ?? '')}
           data={cuisineOptions}
           searchable
           clearable
@@ -86,7 +98,7 @@ export function AddRecipeForm({ onAdded }: AddRecipeFormProps) {
         <NumberInput
           label="Price ($)"
           value={form.price}
-          onChange={val => handleChange('price', val ?? 0)}
+          onChange={val => handleChange('price', typeof val === 'number' ? val : Number(val) || 0)}
           min={0}
           required
         />
@@ -94,7 +106,7 @@ export function AddRecipeForm({ onAdded }: AddRecipeFormProps) {
         <NumberInput
           label="Prep Time (minutes)"
           value={form.prepTime}
-          onChange={val => handleChange('prepTime', val ?? 0)}
+          onChange={val => handleChange('prepTime', typeof val === 'number' ? val : Number(val) || 0)}
           min={0}
           required
         />
