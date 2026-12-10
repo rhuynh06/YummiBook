@@ -41,12 +41,37 @@ function generateUniqueRecipes(N: number): Recipe[] {
     "Pasta", "Stew", "Burger", "Pizza", "Soup", "Rolls", "Frittata"
   ];
 
-  const instructionsTemplates: Array<(ingredients: string[]) => string> = [
-    (ingredients) => `Combine ${ingredients.join(", ")} and cook until done.`,
-    (ingredients) => `Mix ${ingredients.join(", ")} thoroughly and serve.`,
-    (ingredients) => `Prepare ${ingredients.join(", ")}, then bake or fry as preferred.`,
-    (ingredients) => `Layer ${ingredients.join(", ")} and garnish before serving.`,
-    (ingredients) => `Simmer ${ingredients.join(", ")} with spices and herbs for flavor.`
+  const instructionsTemplates: Array<(ingredients: string[]) => string[]> = [
+    (ingredients) => [
+      `Prepare and measure ${ingredients.join(", ")}.`,
+      "Cook the ingredients in a pan over medium heat, stirring or turning as needed, until fully cooked.",
+      "Combine everything and adjust the seasoning to taste.",
+      "Serve warm."
+    ],
+    (ingredients) => [
+      `Prepare ${ingredients.join(", ")} and preheat the oven to 375 F.`,
+      "Arrange the ingredients in a baking dish, spreading them evenly.",
+      "Bake until tender and cooked through.",
+      "Let the dish rest briefly, then serve."
+    ],
+    (ingredients) => [
+      `Prepare ${ingredients.join(", ")}.`,
+      "Place the ingredients in a pot or deep pan and cook over medium heat.",
+      "Stir occasionally until tender and fully cooked.",
+      "Taste, adjust the seasoning, and serve."
+    ],
+    (ingredients) => [
+      `Prepare and portion ${ingredients.join(", ")}.`,
+      "Cook the ingredients that take longest first.",
+      "Add the remaining ingredients and continue cooking until everything is fully cooked.",
+      "Layer or toss everything together and serve."
+    ],
+    (ingredients) => [
+      `Rinse or prepare ${ingredients.join(", ")}.`,
+      "Cook the ingredients separately as needed.",
+      "Combine and warm everything together until evenly heated.",
+      "Finish with the included herbs or seasonings and serve."
+    ]
   ];
 
   const ingredientsByCuisine: Record<CuisineType, string[]> = {
@@ -127,7 +152,7 @@ function generateUniqueRecipes(N: number): Recipe[] {
 
     const price = Number((ingredients.length * (1 + Math.random() * 5)).toFixed(2));
     const prepTime = 300 + Math.floor(Math.random() * 3300);
-    const instructions = getRandom(instructionsTemplates)(ingredients);
+    const instructions = getRandom(instructionsTemplates)(ingredients).join("\n");
 
     recipes.push({
       name,

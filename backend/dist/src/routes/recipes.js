@@ -4,13 +4,21 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const prisma_1 = require("../../generated/prisma");
 const recipeService_1 = __importDefault(require("../services/recipeService"));
+const recipeValidation_1 = require("../recipeValidation");
 const router = express_1.default.Router();
-// get all recipes with optional filters and pagination
+function isMissingRecipeError(error) {
+    return error instanceof prisma_1.Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
+}
 router.get('/', async (req, res) => {
+    const parsed = (0, recipeValidation_1.parseRecipeListQuery)(req.query);
+    if (!parsed.ok) {
+        res.status(400).json({ error: parsed.error });
+        return;
+    }
     try {
-        const { cursor, limit, ...filters } = req.query;
-        const result = await recipeService_1.default.getRecipes(filters, { cursor, limit });
+        const result = await recipeService_1.default.getRecipes(parsed.value.filters, parsed.value.pagination);
         res.json(result);
     }
     catch (error) {
@@ -18,14 +26,13 @@ router.get('/', async (req, res) => {
         res.status(500).json({ error: 'Error fetching recipes' });
     }
 });
-// get recipe by id
 router.get('/:id', async (req, res) => {
+    const id = (0, recipeValidation_1.parseRecipeId)(req.params.id);
+    if (id === undefined) {
+        res.status(400).json({ error: 'Invalid recipe ID' });
+        return;
+    }
     try {
-        const id = parseInt(req.params.id, 10);
-        if (isNaN(id)) {
-            res.status(400).json({ error: 'Invalid recipe ID' });
-            return;
-        }
         const recipe = await recipeService_1.default.getRecipeById(id);
         if (!recipe) {
             res.status(404).json({ error: 'Recipe not found' });
@@ -38,22 +45,14 @@ router.get('/:id', async (req, res) => {
         res.status(500).json({ error: 'Error fetching recipe' });
     }
 });
-// create recipe
 router.post('/', async (req, res) => {
+    const parsed = (0, recipeValidation_1.parseRecipeCreateBody)(req.body);
+    if (!parsed.ok) {
+        res.status(400).json({ error: parsed.error });
+        return;
+    }
     try {
-        const { name, price, cuisine, prepTime, mealTime, isVegan, isVegetarian, ingredients, instructions } = req.body;
-        // Basic validation
-        if (!name || !cuisine || !mealTime || !ingredients || !instructions) {
-            res.status(400).json({
-                error: 'Missing required fields: name, cuisine, mealTime, ingredients, instructions'
-            });
-            return;
-        }
-        if (!Array.isArray(ingredients)) {
-            res.status(400).json({ error: 'Ingredients must be an array' });
-            return;
-        }
-        const newRecipe = await recipeService_1.default.createRecipe(req.body);
+        const newRecipe = await recipeService_1.default.createRecipe(parsed.value);
         res.status(201).json(newRecipe);
     }
     catch (error) {
@@ -61,47 +60,42 @@ router.post('/', async (req, res) => {
         res.status(500).json({ error: 'Failed to create recipe' });
     }
 });
-// update recipe
 router.put('/:id', async (req, res) => {
+    const id = (0, recipeValidation_1.parseRecipeId)(req.params.id);
+    if (id === undefined) {
+        res.status(400).json({ error: 'Invalid recipe ID' });
+        return;
+    }
+    const parsed = (0, recipeValidation_1.parseRecipeUpdateBody)(req.body);
+    if (!parsed.ok) {
+        res.status(400).json({ error: parsed.error });
+        return;
+    }
     try {
-        const id = parseInt(req.params.id, 10);
-        if (isNaN(id)) {
-            res.status(400).json({ error: 'Invalid recipe ID' });
-            return;
-        }
-        const { name, price, cuisine, prepTime, mealTime, isVegan, isVegetarian, ingredients, instructions } = req.body;
-        // Check if recipe exists
-        const exists = await recipeService_1.default.recipeExists(id);
-        if (!exists) {
-            res.status(404).json({ error: 'Recipe not found' });
-            return;
-        }
-        // Basic validation
-        if (ingredients && !Array.isArray(ingredients)) {
-            res.status(400).json({ error: 'Ingredients must be an array' });
-            return;
-        }
-        const updatedRecipe = await recipeService_1.default.updateRecipe(id, req.body);
+        const updatedRecipe = await recipeService_1.default.updateRecipe(id, parsed.value);
         res.json(updatedRecipe);
     }
     catch (error) {
+        if (isMissingRecipeError(error)) {
+            res.status(404).json({ error: 'Recipe not found' });
+            return;
+        }
         console.error('Error updating recipe:', error);
         res.status(500).json({ error: 'Failed to update recipe' });
     }
 });
-// delete recipes
 router.delete('/', async (req, res) => {
+    const parsed = (0, recipeValidation_1.parseRecipeDeleteBody)(req.body);
+    if (!parsed.ok) {
+        res.status(400).json({ error: parsed.error });
+        return;
+    }
     try {
-        const { ids } = req.body;
-        const deletedIds = await recipeService_1.default.deleteRecipes(ids);
+        const deletedIds = await recipeService_1.default.deleteRecipes(parsed.value);
         res.json({ deletedIds });
     }
     catch (error) {
         console.error('Error deleting recipes:', error);
-        if (error instanceof Error && error.message === 'No IDs provided for deletion') {
-            res.status(400).json({ error: error.message });
-            return;
-        }
         res.status(500).json({ error: 'Failed to delete recipes' });
     }
 });

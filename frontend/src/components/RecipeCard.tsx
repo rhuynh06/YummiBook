@@ -17,6 +17,22 @@ import type { Recipe } from '../types/recipe';
 import { api } from '../services/api';
 import { cuisineOptions } from '../types/recipe';
 
+function getInstructionSteps(instructions: string): string[] {
+  return instructions
+    .split(/\r?\n+/)
+    .flatMap((line) => {
+      const trimmedLine = line.trim();
+      if (!trimmedLine) return [];
+
+      const unmarkedLine = trimmedLine.replace(/^(?:(?:step\s*)?\d+[.):]?|[-*])\s+/i, '');
+      return unmarkedLine
+        .split(/(?<=[.!?])\s+(?=[A-Z0-9])/)
+        .map((step) => step.replace(/^(?:(?:step\s*)?\d+[.):]?|[-*])\s+/i, ''));
+    })
+    .map((step) => step.trim())
+    .filter(Boolean);
+}
+
 interface RecipeCardProps {
   recipe: Recipe;
   onEdit?: (updatedRecipe: Recipe) => void;
@@ -77,43 +93,49 @@ export function RecipeCard({
     <>
       <Card
         shadow="sm"
-        padding="lg"
+        padding="md"
         radius="md"
         withBorder
         style={{
-          margin: '10px',
+          height: '100%',
           maxWidth: '100%',
-          border: isSelectedForDelete ? '3px solid red' : undefined,
+          border: isSelectedForDelete ? '2px solid var(--mantine-color-red-6)' : undefined,
           cursor: deleteMode ? 'pointer' : 'default',
         }}
         onClick={handleCardClick}
       >
-        <Stack gap="md">
-          <div>
-            <Text fw={500} size="lg">{fullRecipe.name}</Text>
-            <Text size="sm" c="dimmed">{fullRecipe.cuisine}</Text>
-          </div>
-
-          <Group gap="xs">
-            <Badge color={getMealTimeColor(fullRecipe.mealTime)}>{fullRecipe.mealTime}</Badge>
-            {fullRecipe.isVegan && <Badge color="green">Vegan</Badge>}
-            {fullRecipe.isVegetarian && <Badge color="teal">Vegetarian</Badge>}
+        <Stack gap="sm" h="100%">
+          <Group justify="space-between" align="flex-start" gap="xs">
+            <div style={{ minWidth: 0 }}>
+              <Text fw={600} size="md" lineClamp={2}>{fullRecipe.name}</Text>
+              <Text size="xs" c="dimmed" lineClamp={1}>{fullRecipe.cuisine}</Text>
+            </div>
+            <Badge color={getMealTimeColor(fullRecipe.mealTime)} variant="light">
+              {fullRecipe.mealTime}
+            </Badge>
           </Group>
 
-          <Group gap="md">
-            <Group gap="xs">
+          <Group gap="xs">
+            {fullRecipe.isVegan && <Badge color="green" variant="light">Vegan</Badge>}
+            {fullRecipe.isVegetarian && <Badge color="teal" variant="light">Vegetarian</Badge>}
+          </Group>
+
+          <Group gap="md" wrap="wrap">
+            <Group gap={6}>
               <IconClock size={16} />
               <Text size="sm">{fullRecipe.prepTime} min</Text>
             </Group>
-            <Group gap="xs">
+            <Group gap={6}>
               <IconCurrencyDollar size={16} />
               <Text size="sm">${fullRecipe.price.toFixed(2)}</Text>
             </Group>
           </Group>
 
-          <div>
-            <Text size="sm" fw={500}>Ingredients:</Text>
-            <Text size="sm" c="dimmed" lineClamp={3}>{fullRecipe.ingredients.join(', ')}</Text>
+          <div style={{ flex: 1 }}>
+            <Text size="xs" fw={600} c="dimmed">Ingredients</Text>
+            <Text size="sm" c="dimmed" lineClamp={2}>
+              {fullRecipe.ingredients.join(', ')}
+            </Text>
           </div>
 
           {!deleteMode && (
@@ -159,9 +181,15 @@ export function RecipeCard({
     {fullRecipe.instructions && (
       <div>
         <Text color="blue" fw={600} mb={4}>Instructions:</Text>
-        <Text style={{ whiteSpace: 'pre-line', lineHeight: 1.6 }}>
-          {fullRecipe.instructions}
-        </Text>
+        <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '0.5rem' }}>
+          {getInstructionSteps(fullRecipe.instructions).map((step, index) => (
+            <li key={index}>
+              <Text component="span" size="sm" style={{ lineHeight: 1.6 }}>
+                {step}
+              </Text>
+            </li>
+          ))}
+        </ol>
       </div>
     )}
   </Stack>
