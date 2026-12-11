@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { PrismaClient } from '../generated/prisma';
+import { PrismaClient } from '@prisma/client';
 import { generateUniqueRecipes } from './seedGenerator';
 
 const prisma = new PrismaClient();

@@ -1,4 +1,4 @@
-import type { Food, Prisma } from '../generated/prisma';
+import type { Food, Prisma } from '@prisma/client';
 import type { RecipeFilters, RecipePagination } from './recipeValidation';
 
 export function buildRecipeWhereClause(filters: RecipeFilters): Prisma.FoodWhereInput {

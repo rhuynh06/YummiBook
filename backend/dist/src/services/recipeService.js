@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const prisma_1 = require("../../generated/prisma");
+const client_1 = require("@prisma/client");
 const recipeQueries_1 = require("../recipeQueries");
-const prisma = new prisma_1.PrismaClient();
+const prisma = new client_1.PrismaClient();
 class RecipeService {
     async getRecipes(filters = {}, pagination = { limit: 20 }) {
         const foods = await prisma.food.findMany((0, recipeQueries_1.buildRecipeFindManyArgs)(filters, pagination));

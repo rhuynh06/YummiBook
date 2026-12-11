@@ -43,9 +43,6 @@ jobs:
       - name: Install backend dependencies
         run: npm ci
         working-directory: backend
-      - name: Generate Prisma client
-        run: npm run prisma:generate
-        working-directory: backend
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       - name: Test backend

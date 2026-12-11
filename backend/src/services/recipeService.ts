@@ -1,5 +1,4 @@
-import { PrismaClient } from '../../generated/prisma';
-import type { Food } from '../../generated/prisma';
+import { PrismaClient, type Food } from '@prisma/client';
 import { buildRecipeFindManyArgs, paginateItems } from '../recipeQueries';
 import type { CreateRecipeData, RecipeFilters, RecipePagination } from '../recipeValidation';
 

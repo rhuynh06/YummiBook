@@ -1,9 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 require("dotenv/config");
-const prisma_1 = require("../generated/prisma");
+const client_1 = require("@prisma/client");
 const seedGenerator_1 = require("./seedGenerator");
-const prisma = new prisma_1.PrismaClient();
+const prisma = new client_1.PrismaClient();
 async function main() {
     try {
         // Clear existing data first (comment to keep)

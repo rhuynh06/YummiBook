@@ -22,6 +22,7 @@
   },
   "type": "commonjs",
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "ts-node src/index.ts",
     "build": "tsc",
     "start": "node dist/src/index.js",

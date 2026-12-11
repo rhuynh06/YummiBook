@@ -4,12 +4,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
-const prisma_1 = require("../../generated/prisma");
+const client_1 = require("@prisma/client");
 const recipeService_1 = __importDefault(require("../services/recipeService"));
 const recipeValidation_1 = require("../recipeValidation");
 const router = express_1.default.Router();
 function isMissingRecipeError(error) {
-    return error instanceof prisma_1.Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
+    return error instanceof client_1.Prisma.PrismaClientKnownRequestError && error.code === 'P2025';
 }
 router.get('/', async (req, res) => {
     const parsed = (0, recipeValidation_1.parseRecipeListQuery)(req.query);

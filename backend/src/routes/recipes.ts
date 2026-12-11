@@ -1,5 +1,5 @@
 import express, { type Request, type Response, type Router } from 'express';
-import { Prisma } from '../../generated/prisma';
+import { Prisma } from '@prisma/client';
 import recipeService from '../services/recipeService';
 import {
   parseRecipeCreateBody,
